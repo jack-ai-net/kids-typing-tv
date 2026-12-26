@@ -11,6 +11,8 @@
     h: 'أ', y: 'إ', n: 'آ', k: '،', '/': '؟', p: '؛', '.': '.',
     q: 'َ', w: 'ً', e: 'ُ', r: 'ٌ', a: 'ِ', s: 'ٍ', x: 'ْ', '`': 'ّ'
   };
+  var SIGNS = {}; // Shift with the number row and the signs, as on a US keyboard
+  "`1234567890-=[];',./".split('').forEach(function (k, i) { SIGNS[k] = '~!@#$%^&*()_+{}:"<>?'.charAt(i); });
   // Keys that type two letters at once. Lessons spell these letter by letter; free writing uses them.
   var AR_LIG = { b: 'لا' }, AR_LIG_SHIFT = { g: 'لأ', t: 'لإ', b: 'لآ' };
 
@@ -63,8 +65,8 @@
 
   // 'b' types the two-letter «لا» on Arabic keyboards; lessons type it as ل then ا, so it is label only.
   function label(lang, k, shift) {
-    if (lang !== 'ar') return shift ? k.toUpperCase() : k;
-    return shift ? (AR_SHIFT[k] || AR_LIG_SHIFT[k] || '') : (AR[k] || AR_LIG[k] || k);
+    if (lang !== 'ar') return shift ? SIGNS[k] || k.toUpperCase() : k;
+    return shift ? (AR_SHIFT[k] || AR_LIG_SHIFT[k] || (/[0-9=;-]/.test(k) ? SIGNS[k] : '')) : (AR[k] || AR_LIG[k] || k);
   }
 
   // Free Arabic writing: what a physical key types, the two-letter keys included.

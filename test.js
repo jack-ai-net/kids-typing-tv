@@ -55,6 +55,9 @@ assert.strictEqual(new Set(Object.values(D.AR_SHIFT)).size, Object.keys(D.AR_SHI
 assert.strictEqual(D.label('ar', 'b'), 'لا');
 assert.strictEqual(D.label('ar', 'h', true), 'أ');
 assert.strictEqual(D.label('en', 'h', true), 'H');
+assert.strictEqual(D.label('en', '/', true), '?');
+assert.strictEqual(D.label('ar', '1', true), '!');
+assert.strictEqual(D.label('ar', 'f', true), ''); // nothing to type, so nothing to show
 // dictation: every text can be typed, has its audio, and the correction finds each kind of mistake
 const fs = require('fs');
 assert(D.DICT.length >= 10 && D.DICT.length <= 15);
@@ -101,4 +104,9 @@ assert.strictEqual(names(), '0:');
 data['kt:0:ar'] = '[3]'; // the ready-made child has stars: a new child must not take them over
 assert.strictEqual(box.saveKid(null, 'Lina', 1), 1);
 assert.strictEqual(names(), '0: 1:Lina');
+// touch: a tapped key arrives like a pressed one, and Shift holds for one letter only
+const keys = [], touch = { D, S: { lang: 'ar', shift: false }, render() {}, document: { addEventListener() {} }, onKey: e => keys.push([e.k, e.key, e.shiftKey]) };
+vm.runInNewContext(fs.readFileSync(`${__dirname}/assets/touch.js`, 'utf8'), touch);
+['Shift', 'h', 'h', ' ', 'Enter'].forEach(touch.tapKey);
+assert.deepStrictEqual(keys, [['h', 'أ', true], ['h', 'ا', false], [' ', ' ', false], [null, 'Enter', false]]);
 console.log('ok', { dictation: D.DICT.length, en: D.buildLessons('en').length, ar: D.buildLessons('ar').length });
