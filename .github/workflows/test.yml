@@ -20,7 +20,7 @@ jobs:
       - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;35.0.0' 'platforms;android-33' > /dev/null
       # build.sh runs node test.js first
       - run: ./build.sh
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: kids-typing-tv
           path: build/kids-typing-tv.apk
