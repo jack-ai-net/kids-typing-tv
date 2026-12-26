@@ -30,6 +30,9 @@ You need an Android TV box or TV (made for Android 5 or newer, tested on 9 and 1
 2. Move it to the TV, for example on a USB stick or with a file-sending app, and open it there with a file manager.
 3. Allow installing from that app when the TV asks.
 
+**Phones and tablets** work too: download the file on the device, open it, and connect a Bluetooth or USB keyboard. The
+screen stays in landscape. The app is controlled from the keyboard only; touch is not supported yet.
+
 <details>
 <summary>Install over Wi-Fi with adb</summary>
 
@@ -87,6 +90,7 @@ Issues and pull requests are welcome. Teachers and parents can help without writ
 texts. Some good places to start:
 
 - English dictation, which does not exist yet
+- Touch control for phones and tablets
 - More Arabic texts, grouped by school year
 - Interface and lessons in another language
 - Recordings of the dictation texts by a real teacher
