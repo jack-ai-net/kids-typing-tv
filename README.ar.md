@@ -2,6 +2,10 @@
 
 # أبطال الكتابة
 
+<p align="center"><a href="https://github.com/jack-ai-net/kids-typing-tv/releases/latest/download/kids-typing-tv.apk"><img src="docs/download.png" width="420" alt="حمّل التطبيق مجاناً"></a></p>
+
+<p align="center">على هاتف أو تابلت أندرويد: اضغط الزر، ثم افتح الملف ووافق على التثبيت.<br><a href="#التثبيت">التثبيت على التلفزيون</a></p>
+
 **تطبيق لتلفزيون أندرويد يعلّم الأطفال الكتابة على لوحة المفاتيح والإملاء، بالعربية والإنجليزية.** صِل لوحة مفاتيح بالتلفزيون وابدأ.
 
 [Read in English](README.md)
@@ -55,7 +59,7 @@
 
 تحتاج إلى تلفزيون أو جهاز أندرويد (الإصدار 5 أو أحدث، وجُرّب على 9 و16) ولوحة مفاتيح USB أو بلوتوث، أو إلى هاتف أو تابلت بنظام أندرويد.
 
-1. نزّل الملف `kids-typing-tv.apk` من [آخر إصدار](https://github.com/jack-ai-net/kids-typing-tv/releases/latest).
+1. [نزّل الملف `kids-typing-tv.apk`](https://github.com/jack-ai-net/kids-typing-tv/releases/latest/download/kids-typing-tv.apk)، وهو دائماً آخر إصدار.
 2. انقله إلى التلفزيون بفلاشة USB أو بتطبيق لإرسال الملفات، ثم افتحه من مدير الملفات.
 3. اسمح بالتثبيت عندما يطلب التلفزيون ذلك.
 
