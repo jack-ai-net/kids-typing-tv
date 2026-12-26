@@ -8,7 +8,7 @@
     z: 'ئ', x: 'ء', c: 'ؤ', v: 'ر', n: 'ى', m: 'ة', ',': 'و', '.': 'ز', '/': 'ظ', '`': 'ذ'
   };
   var AR_SHIFT = {
-    h: 'أ', y: 'إ', n: 'آ', k: '،', '/': '؟', p: '؛',
+    h: 'أ', y: 'إ', n: 'آ', k: '،', '/': '؟', p: '؛', '.': '.',
     q: 'َ', w: 'ً', e: 'ُ', r: 'ٌ', a: 'ِ', s: 'ٍ', x: 'ْ', '`': 'ّ'
   };
   // Keys that type two letters at once. Lessons spell these letter by letter; free writing uses them.

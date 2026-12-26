@@ -4,23 +4,49 @@
 
 **An Android TV app that teaches children to type and spell in Arabic and English.** Plug a keyboard into the TV and start.
 
-[اقرأ بالعربية](README.ar.md)
+**[اقرأ هذه الصفحة بالعربية](README.ar.md)**
+
+![The three stages: lessons, writing from a book, dictation](docs/stages.png)
+
+The interface is in Arabic and English. The screenshots show it in Arabic.
+
+## Three stages
+
+### 1. Learn the keyboard
+
+46 lessons in Arabic and 38 in English, from two letters to words and full sentences, then ten speed levels. The screen shows
+every key and lights up the next one with the finger to use, so Arabic letters do not have to be printed on the keyboard.
 
 | | |
 |---|---|
-| ![Choosing a child](docs/children.png) | ![An Arabic typing lesson](docs/lesson.png) |
-| ![Writing a dictation](docs/dictation.png) | ![The corrected dictation](docs/correction.png) |
+| ![The list of lessons, with stars](docs/lessons.png)<br>The list of lessons, with stars | ![A lesson of words](docs/lesson.png)<br>A lesson of words |
+| ![A full sentence](docs/sentence.png)<br>A full sentence | ![A speed level with its goal](docs/level.png)<br>A speed level with its goal |
+| ![The result](docs/result.png)<br>The result |  |
 
-## Features
+### 2. Write from a book
 
-- **Works with any keyboard.** Arabic letters do not have to be printed on it: the screen shows every key, and lights up the
-  next one with the finger to use.
-- **Lessons and levels.** 46 in Arabic and 38 in English, from two letters to full sentences, then speed levels.
-- **Arabic dictation.** The TV reads one of 12 texts aloud, waits while the child writes, then corrects it word by word and
-  gives a mark. Each text practises one spelling rule. The voice speed, phrase length and number of repeats can be changed.
-- **Free writing.** A blank page for copying from a book, kept between sessions.
-- **Several children.** Each has a name, a picture and their own progress.
-- **Private.** No internet, no account, no ads. Everything stays on the TV.
+A blank page for copying a text from a school book, or one that somebody reads aloud. It is kept between sessions.
+
+![Free writing](docs/writing.png)
+
+### 3. Spoken dictation
+
+The TV reads one of 12 Arabic texts aloud, phrase by phrase, and waits while the child writes. Then it corrects the text word by
+word and gives a mark. Each text practises one spelling rule.
+
+| | |
+|---|---|
+| ![The texts and their spelling rules](docs/dictation-texts.png)<br>The texts and their spelling rules | ![Voice speed, phrase length, repeats](docs/dictation-settings.png)<br>Voice speed, phrase length, repeats |
+| ![Writing what the voice says](docs/dictation.png)<br>Writing what the voice says | ![The correction](docs/correction.png)<br>The correction |
+
+## For the whole family
+
+Each child has a name, a picture and their own progress. There is no internet, no account and no ads, and everything stays on the
+device.
+
+| | |
+|---|---|
+| ![Choosing a child](docs/children.png)<br>Choosing a child | ![Adding a child](docs/add-child.png)<br>Adding a child |
 
 ## Install
 
@@ -56,7 +82,7 @@ afterwards and plug the keyboard in again.
 | Choosing a child | F2 to rename or remove |
 | Child's name | ← → picture, Tab switches Arabic and English, Enter saves |
 | Dictation | Enter next phrase, Tab repeat the phrase |
-| Free writing | Arrows move the cursor, F2 twice clears the page |
+| Free writing | Arrows move the cursor, Shift and ز types a full stop, F2 twice clears the page |
 
 ## Development
 
