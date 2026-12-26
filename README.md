@@ -84,6 +84,44 @@ afterwards and plug the keyboard in again.
 | Dictation | Enter next phrase, Tab repeat the phrase |
 | Free writing | Arrows move the cursor, Shift and ز types a full stop, F2 twice clears the page |
 
+## Use Claude Code or ChatGPT
+
+You do not need to know how to code. Open Claude Code, or Codex from ChatGPT, on your computer, copy a prompt and fill in the
+parts in [ ]. A normal chat in the browser can explain the steps, but it cannot install the app for you.
+
+**Install it on the TV**
+
+```text
+Install the Typing Heroes app on my Android TV: https://github.com/jack-ai-net/kids-typing-tv
+Read README.md first. Download kids-typing-tv.apk from the latest release and install it over Wi-Fi with adb.
+The TV and this computer are on the same network. The TV's IP address is [192.168.1.50].
+Guide me step by step to turn on USB debugging on the TV. Do not remove or change anything else on it.
+When it works, remind me to turn USB debugging off.
+```
+
+**Add words or texts from your child's school book**
+
+```text
+Clone https://github.com/jack-ai-net/kids-typing-tv and read README.md and assets/data.js.
+Add this to the [word lessons / sentence lessons / dictation texts]: [paste the words or the text]
+Follow the format that is already there and keep the existing lessons. Run node test.js until it passes.
+A dictation text also needs a voice clip for each phrase: tell me what to record, and ask me before using a paid service.
+Open the app in the browser so I can try it, then build it and install it on my TV after I agree.
+If Android refuses it because of the signature, do not uninstall anything: that erases the children's progress. Ask me first.
+```
+
+**Add a feature and share it**
+
+```text
+Clone https://github.com/jack-ai-net/kids-typing-tv and read README.md and the code.
+I want to add: [touch control for phones].
+Explain your plan in simple words first. Keep it plain HTML and JavaScript, and make it work with the keyboard and the remote.
+Run node test.js, let me try it in the browser, then open a pull request to the project after I agree.
+```
+
+An app you build yourself is signed with your own key, so Android will not install it over the release. Remove the release first;
+this also erases the children's progress on that device.
+
 ## Development
 
 The app is plain HTML and JavaScript inside a small Android WebView. There is no framework, no Gradle and nothing to install
