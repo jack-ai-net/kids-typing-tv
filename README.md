@@ -1,10 +1,14 @@
 # Typing Heroes · أبطال الكتابة
 
+<p align="center"><a href="https://github.com/jack-ai-net/kids-typing-tv/releases/latest/download/kids-typing-tv.apk"><img src="docs/download.png" width="420" alt="حمّل التطبيق مجاناً · Download the APK for Android"></a></p>
+
+<p align="center" dir="rtl">على هاتف أو تابلت أندرويد: اضغط الزر، ثم افتح الملف ووافق على التثبيت.<br><a href="README.ar.md#التثبيت">التثبيت على التلفزيون</a> · <a href="README.ar.md"><b>اقرأ الصفحة كاملة بالعربية</b></a></p>
+
+<p align="center">On an Android phone or tablet: tap the button, open the file and allow the installation.<br><a href="#install">Install on a TV</a></p>
+
 [![tests](https://github.com/jack-ai-net/kids-typing-tv/actions/workflows/test.yml/badge.svg)](https://github.com/jack-ai-net/kids-typing-tv/actions/workflows/test.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **An Android TV app that teaches children to type and spell in Arabic and English.** Plug a keyboard into the TV and start.
-
-**[اقرأ هذه الصفحة بالعربية](README.ar.md)**
 
 ![The three stages: lessons, writing from a book, dictation](docs/stages.png)
 
@@ -62,7 +66,7 @@ itself.
 You need an Android TV box or TV (made for Android 5 or newer, tested on 9 and 16) and a USB or Bluetooth
 keyboard, or an Android phone or tablet.
 
-1. Download `kids-typing-tv.apk` from the [latest release](https://github.com/jack-ai-net/kids-typing-tv/releases/latest).
+1. [Download `kids-typing-tv.apk`](https://github.com/jack-ai-net/kids-typing-tv/releases/latest/download/kids-typing-tv.apk), always the latest version.
 2. Move it to the TV, for example on a USB stick or with a file-sending app, and open it there with a file manager.
 3. Allow installing from that app when the TV asks.
 
