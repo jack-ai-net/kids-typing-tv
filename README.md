@@ -107,6 +107,7 @@ Add this to the [word lessons / sentence lessons / dictation texts]: [paste the 
 Follow the format that is already there and keep the existing lessons. Run node test.js until it passes.
 A dictation text also needs a voice clip for each phrase: tell me what to record, and ask me before using a paid service.
 Open the app in the browser so I can try it, then build it and install it on my TV after I agree.
+If Android refuses it because of the signature, do not uninstall anything: that erases the children's progress. Ask me first.
 ```
 
 **Add a feature and share it**
