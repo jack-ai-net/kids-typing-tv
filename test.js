@@ -46,6 +46,7 @@ assert.strictEqual(D.freeChar('b', false), 'لا');
 assert.strictEqual(D.freeChar('g', true), 'لأ');
 assert.strictEqual(D.freeChar('/', true), '؟');
 assert.strictEqual(D.freeChar('m', false), 'ة');
+assert.strictEqual(D.freeChar('.', true), '.'); // the key itself is ز, so a full stop needs Shift
 assert.strictEqual(D.freeChar('f', true), null);
 assert.strictEqual(D.freeChar(' ', true), ' ');
 const plain = new Set(Object.values(D.AR));
