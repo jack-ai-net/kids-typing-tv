@@ -33,7 +33,7 @@
 
 ## الترخيص
 
-الكود والنصوص برخصة [MIT](LICENSE). أما المقاطع الصوتية فمولّدة بواسطة ElevenLabs ولها [شروطها الخاصة](assets/audio/LICENSE.txt).
+المشروع برخصة [MIT](LICENSE). المقاطع الصوتية ولّدتها JackAI بواسطة ElevenLabs.
 
 من [JackAI](https://jack-ai.net).
 
