@@ -29,7 +29,7 @@ function who() { var k = kids()[kidIndex(S.profile)]; return PICS[k.pic] + ' ' +
 function whoHtml(t) {
   var all = kids(), cards = all.map(function (k) { return [PICS[k.pic], kidName(k)]; }).concat([['<b style="color:var(--sel)">+</b>', t.addKid]]);
   return '<h1' + (cards.length > 4 ? ' style="margin-bottom:2vh"' : '') + '>' + t.who + '</h1><div class="row kids' + (cards.length > 4 ? ' many' : '') + '">' + cards.map(function (c, i) {
-    return '<div class="it big' + (i === S.sel ? ' sel' : '') + '"><span class="em">' + c[0] + '</span>' + c[1] + '</div>';
+    return '<div class="it big' + (i === S.sel ? ' sel' : '') + '"><span class="em">' + c[0] + '</span>' + c[1] + (S.touch && i < all.length ? '<span class="pen" data-k="F2">✏️</span>' : '') + '</div>';
   }).join('') + '</div><div class="n" style="margin-top:4vh">' + t.whoHint + '</div><div class="n by">JackAI · jack-ai.net</div>';
 }
 

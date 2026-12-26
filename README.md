@@ -48,16 +48,25 @@ device.
 |---|---|
 | ![Choosing a child](docs/children.png)<br>Choosing a child | ![Adding a child](docs/add-child.png)<br>Adding a child |
 
+## On a phone or tablet
+
+No keyboard is needed: the keys on the screen can be tapped. Connect a Bluetooth or USB keyboard and the app switches to it by
+itself.
+
+| | |
+|---|---|
+| ![A lesson on a phone](docs/phone-lesson.png)<br>A lesson | ![Free writing on a phone](docs/phone-writing.png)<br>Free writing |
+
 ## Install
 
-You need an Android TV box or TV (made for Android 5 or newer, tested on 9 and 16) and a USB or Bluetooth keyboard.
+You need an Android TV box or TV (made for Android 5 or newer, tested on 9 and 16) and a USB or Bluetooth
+keyboard, or an Android phone or tablet.
 
 1. Download `kids-typing-tv.apk` from the [latest release](https://github.com/jack-ai-net/kids-typing-tv/releases/latest).
 2. Move it to the TV, for example on a USB stick or with a file-sending app, and open it there with a file manager.
 3. Allow installing from that app when the TV asks.
 
-**Phones and tablets** work too: download the file on the device, open it, and connect a Bluetooth or USB keyboard. The
-screen stays in landscape. The app is controlled from the keyboard only; touch is not supported yet.
+**Phones and tablets** work too: download the file on the device and open it. The screen stays in landscape.
 
 <details>
 <summary>Install over Wi-Fi with adb</summary>
@@ -114,8 +123,8 @@ If Android refuses it because of the signature, do not uninstall anything: that 
 
 ```text
 Clone https://github.com/jack-ai-net/kids-typing-tv and read README.md and the code.
-I want to add: [touch control for phones].
-Explain your plan in simple words first. Keep it plain HTML and JavaScript, and make it work with the keyboard and the remote.
+I want to add: [dictation in English].
+Explain your plan in simple words first. Keep it plain HTML and JavaScript, and make it work with the keyboard, the remote and touch.
 Run node test.js, let me try it in the browser, then open a pull request to the project after I agree.
 ```
 
@@ -145,6 +154,7 @@ In the browser there is no Back button; run `goBack()` in the console. Building 
 | `assets/index.html` | Screens, on-screen keyboard, sounds, free writing |
 | `assets/kids.js` | Adding, renaming and removing children |
 | `assets/dictation.js` | Dictation screens and the voice |
+| `assets/touch.js` | Taps on phones and tablets, turned into key presses |
 | `assets/audio/` | One clip per phrase, and one for each whole text |
 | `tools/tts.js` | Prepares the text for a voice generator and cuts its recording into clips |
 
@@ -154,7 +164,6 @@ Issues and pull requests are welcome. Teachers and parents can help without writ
 texts. Some good places to start:
 
 - English dictation, which does not exist yet
-- Touch control for phones and tablets
 - More Arabic texts, grouped by school year
 - Interface and lessons in another language
 - Recordings of the dictation texts by a real teacher

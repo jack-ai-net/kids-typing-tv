@@ -97,12 +97,13 @@ function dictHtml() {
           row[2].map(function (o, j) { return '<b' + (d.set[row[0]] === j ? ' class="on"' : '') + '>' + o + '</b>'; }).join('') + '</span></div>';
       }).join('') +
       '<div class="it btn' + (S.sel === DSET.length ? ' sel' : '') + '" style="margin-top:1.5vh">▶ ابدأ الإملاء</div>' +
-      '<div class="n" style="margin-top:2.5vh">الأسهم ↑ ↓ للتنقل · ← → للتغيير · Enter للبدء</div>';
+      '<div class="n" style="margin-top:2.5vh">' + (S.touch ? 'اضغط على الخيار الذي تريده' : 'الأسهم ↑ ↓ للتنقل · ← → للتغيير · Enter للبدء') + '</div>';
   }
   if (S.screen === 'dict') {
     var n = d.chunks.length, last = d.ci === n - 1, dots = '', i;
     for (i = 0; i < n; i++) dots += '<i class="' + (i < d.ci || d.review ? 'done' : i === d.ci ? 'cur' : '') + '"></i>';
     var hint = d.quit ? '<b style="color:var(--bad)">اضغط رجوع مرة ثانية للخروج من الإملاء</b>' :
+      S.touch ? (d.ci < 0 ? 'استمع جيداً للنص كاملاً' : d.review ? 'راجع ما كتبت' : last ? 'آخر مقطع' : 'المقطع ' + (d.ci + 1) + ' من ' + n) :
       d.ci < 0 ? 'استمع جيداً للنص كاملاً · Enter للبدء بالكتابة' :
       d.review ? 'راجع ما كتبت · Enter للتصحيح · Tab لسماع النص' :
       (last ? 'آخر مقطع · Enter للمراجعة' : 'المقطع ' + (d.ci + 1) + ' من ' + n + ' · Enter المقطع التالي') + ' · Tab أعد المقطع';

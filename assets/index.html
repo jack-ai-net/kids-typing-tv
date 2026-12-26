@@ -73,6 +73,17 @@
   .page.fix { height: auto; max-height: 40vh; overflow-y: auto; line-height: 1.9; text-align: center; }
   .ok { color: var(--ok); } .fixd { color: var(--sel); } s { color: var(--bad); }
   .miss { color: var(--bad); border-bottom: .5vh dashed var(--bad); }
+  /* touch: bigger keys and small texts, for a screen held in the hands */
+  body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .touch .big { position: relative; }
+  .pen { position: absolute; top: 0; right: 0; padding: 1.5vh 1vw; font-size: 5vh; }
+  .back { position: absolute; top: 1.5vh; left: 1.5vw; width: 7vw; height: 9vh; line-height: 9vh; border-radius: 2vh; background: var(--card); font-size: 5vh; text-align: center; }
+  [dir=rtl] .back { left: auto; right: 1.5vw; }
+  .touch .top { padding: 0 0 0 6vw; font-size: 4vh; font-size: min(4vh, 2.3vw); } .touch[dir=rtl] .top { padding: 0 6vw 0 0; }
+  .touch .k { width: 5.8vw; height: 10.4vh; line-height: 9.6vh; font-size: 5vh; } .touch .k.wide { width: 9vw; font-size: 3.6vh; } .touch .k.space { width: 34vw; }
+  .touch .page { height: 25vh; margin: 1.5vh 0; } .touch .page.name, .touch .page.fix { height: auto; }
+  .touch .text { min-height: 18vh; margin: 1.5vh 0; }
+  .touch .n { font-size: 3.2vh; }
 </style>
 </head>
 <body>
@@ -80,6 +91,7 @@
 <script src="data.js"></script>
 <script src="dictation.js"></script>
 <script src="kids.js"></script>
+<script src="touch.js"></script>
 <script>
 var app = document.getElementById('app');
 var TX = {
@@ -121,10 +133,10 @@ function lessonTitle(l) {
 }
 function starStr(n) { return '★★★'.slice(0, n) + '<span class="no">' + '★★★'.slice(n) + '</span>'; }
 
-function go(screen, sel) { S.screen = screen; S.sel = sel || 0; render(); }
+function go(screen, sel) { S.at = Date.now(); S.screen = screen; S.sel = sel || 0; render(); }
 
 function render() {
-  var t = TX[S.lang], h = '', dir = S.lang === 'ar' ? 'rtl' : 'ltr';
+  var t = S.touch ? Object.assign({}, TX[S.lang], TOUCH[S.lang]) : TX[S.lang], h = '', dir = S.lang === 'ar' ? 'rtl' : 'ltr';
   if (S.screen === 'who') {
     h = whoHtml(t);
   } else if (S.screen === 'kid') {
@@ -162,7 +174,8 @@ function render() {
     S.btns = btns;
   }
   app.dir = dir;
-  app.innerHTML = h;
+  app.className = S.touch ? 'touch' : '';
+  app.innerHTML = h + (S.touch && S.screen !== 'who' ? '<div class="back">' + (dir === 'rtl' ? '→' : '←') + '</div>' : '');
   var sel = app.querySelector('.sel');
   if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest' });
   if (typing()) placeCaret();
@@ -183,25 +196,29 @@ function playHtml(t) {
   var speed = goal ? t.goal + ' ' + goal + ' · ' + t.speed + ' ' + (mins ? Math.round(S.pos / 5 / mins) : 0) + ' · ' : '';
   var h = '<div class="top"><span>' + (S.li + 1) + ' · ' + esc(lessonTitle(S.lessons[S.li])) + '</span><span>' + speed + t.acc + ' ' + acc + '%</span></div>' +
     '<div class="text' + (S.text.length > 60 ? ' long' : '') + '">' + out + '</div>' +
-    '<div class="hint">' + t.press + ' <b>' + (key.k === ' ' ? name : '<bdi>' + esc(target) + '</bdi>') + '</b>' + (key.shift ? ' ' + t.shift : '') + ' — ' + finger + '</div>';
-  return h + kbHtml(key, S.wrong, false);
+    '<div class="hint">' + t.press + ' <b>' + (key.k === ' ' ? name : '<bdi>' + esc(target) + '</bdi>') + '</b>' + (key.shift ? ' ' + t.shift : '') + (S.touch ? '' : ' — ' + finger) + '</div>';
+  return h + kbHtml(key, S.wrong, S.shift);
 }
 
 // The on-screen keyboard. key = the key to light up (or null), shiftOn = show the Shift letters.
 function kbHtml(key, wrong, shiftOn) {
-  var h = '<div class="kb">';
+  var h = '<div class="kb">', extra = S.touch && typing();
   key = key || { k: null, shift: shiftOn };
+  var shift = '<div class="k wide' + (key.shift || shiftOn ? ' next' : '') + '" data-k="Shift">Shift</div>';
+  var ready = !S.touch || key.shift === shiftOn; // a finger taps Shift first, then the letter
   D.ROWS.forEach(function (row, r) {
     h += '<div class="kr">';
-    if (r === 3) h += '<div class="k wide' + (key.shift ? ' next' : '') + '">Shift</div>';
+    if (r === 3) h += shift;
     row.split('').forEach(function (k) {
       var lab = D.label(S.lang, k, shiftOn), off = !lab || (r === 0 && lab.toLowerCase() === k);
-      h += '<div class="k f' + D.FINGER[k] + (off ? ' off' : '') + (k === key.k ? ' next' : '') + (k === wrong ? ' wrong' : '') + '">' + esc(lab || k) + '</div>';
+      h += '<div class="k f' + D.FINGER[k] + (off ? ' off' : '') + (ready && k === key.k ? ' next' : '') + (k === wrong ? ' wrong' : '') + '" data-k="' + k + '">' + esc(lab || k) + '</div>';
     });
-    if (r === 3) h += '<div class="k wide' + (key.shift ? ' next' : '') + '">Shift</div>';
+    if (r === 3) h += shift;
+    if (r === 0 && extra) h += wideKey('Backspace', '⌫');
     h += '</div>';
   });
-  return h + '<div class="kr"><div class="k th space' + (key.k === ' ' ? ' next' : '') + (wrong === ' ' ? ' wrong' : '') + '"></div></div></div>';
+  var side = extra ? sideKeys() : ['', ''];
+  return h + '<div class="kr">' + side[0] + '<div class="k th space' + (ready && key.k === ' ' ? ' next' : '') + (wrong === ' ' ? ' wrong' : '') + '" data-k=" "></div>' + side[1] + '</div></div>';
 }
 
 // Free writing: the child copies a text from a book. Saved per child and language.
@@ -264,7 +281,7 @@ function writeKey(e) {
 }
 
 function startLesson(i) {
-  S.li = i; S.text = Array.from(D.makeText(S.lessons[i])); S.pos = 0; S.errs = 0; S.t0 = 0; S.wrong = null;
+  S.li = i; S.text = Array.from(D.makeText(S.lessons[i])); S.pos = 0; S.errs = 0; S.t0 = 0; S.wrong = null; S.shift = false;
   go('play');
 }
 
@@ -322,6 +339,7 @@ var CODES = { Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', B
 // Which physical key was pressed. Prefers the key position (works whatever the system layout is),
 // falls back to the produced character when the device does not report a position.
 function physKey(e) {
+  if (e.k) return e.k; // tapped on the screen
   var c = e.code || '';
   if (/^Key[A-Z]$/.test(c)) return c.charAt(3).toLowerCase();
   if (CODES[c]) return CODES[c];
@@ -366,6 +384,11 @@ document.addEventListener('keyup', function (e) {
   if (typing() && e.key === 'Shift') { S.shift = false; render(); }
 });
 document.addEventListener('keydown', function (e) {
+  // back to the keyboard hints; volume and other system keys do not count
+  if (S.touch && /^(.|Arrow.*|Enter|Tab|Shift|Backspace|Delete|F2)$/.test(e.key)) { S.touch = S.shift = false; render(); }
+  onKey(e);
+});
+function onKey(e) {
   if (typing()) {
     if (e.key === 'Shift') { if (!S.shift) { S.shift = true; render(); } return; }
     if (S.screen === 'dict' ? dictKey(e) : S.screen === 'kid' ? kidKey(e) : writeKey(e)) { e.preventDefault(); render(); }
@@ -387,7 +410,7 @@ document.addEventListener('keydown', function (e) {
   else if (key === 'ArrowDown') move(0, 1);
   else return;
   e.preventDefault();
-});
+}
 
 // Called by the Android Back button. Returns false when the app should close.
 function goBack() {
@@ -404,6 +427,7 @@ function goBack() {
 
 // start in the language used last, or in the TV's own
 S.lang = localStorage.getItem('kt:lang') || (/^ar/.test(navigator.language) ? 'ar' : 'en');
+S.touch = navigator.maxTouchPoints > 0;
 render();
 </script>
 </body>
