@@ -1,0 +1,410 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Typing Heroes</title>
+<style>
+  :root { --bg:#141a33; --card:#222b52; --ink:#f4f6ff; --dim:#8b93b8; --sel:#ffd447; --ok:#5be584; --bad:#ff5b6e; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--ink); overflow: hidden;
+    font-family: "Noto Naskh Arabic", "Noto Sans Arabic", Roboto, sans-serif; }
+  #app { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3vh 4vw; }
+  h1 { font-size: 6vh; margin-bottom: 5vh; text-align: center; }
+  h1 small { display: block; font-size: 3.2vh; color: var(--dim); font-weight: normal; }
+  .row { display: flex; gap: 2.5vw; justify-content: center; }
+  .it { background: var(--card); border: .6vh solid transparent; border-radius: 2.5vh; text-align: center; }
+  .it.sel { border-color: var(--sel); transform: scale(1.06); box-shadow: 0 0 4vh rgba(255,212,71,.35); }
+  .big { width: 20vw; padding: 5vh 1vw; font-size: 5.5vh; }
+  .big .em { font-size: 14vh; display: block; }
+  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.6vh 1.2vw; width: 100%; max-height: 84vh; overflow-y: auto; padding: 1vh 1vw; }
+  .grid::-webkit-scrollbar { display: none; }
+  .text.long { font-size: 5.5vh; min-height: 0; margin: 2vh 0 1vh; }
+  .tile { padding: .6vh .5vw; font-size: 3.2vh; height: 11.6vh; overflow: hidden; line-height: 1.25; }
+  .tile .n { font-size: 2.2vh; color: var(--dim); }
+  .tile .st { font-size: 2.6vh; color: var(--sel); letter-spacing: .3vw; }
+  .tile.locked { opacity: .35; }
+  .top { width: 100%; display: flex; justify-content: space-between; font-size: 3.2vh; color: var(--dim); }
+  .text { font-size: 8vh; line-height: 1.5; text-align: center; margin: 3vh 0 2vh; min-height: 24vh; width: 100%; }
+  .text .done { color: var(--ok); }
+  .text .cur { background: var(--sel); color: #141a33; border-radius: .6vh; }
+  .text .todo { color: var(--dim); }
+  .text span { white-space: pre-wrap; }
+  .hint { font-size: 3.6vh; height: 5vh; margin-bottom: 2vh; }
+  .kb { direction: ltr; }
+  .kr { display: flex; justify-content: center; gap: .5vw; margin-bottom: .9vh; }
+  .k { width: 5.2vw; height: 8.4vh; border-radius: 1.2vh; font-size: 4.2vh; line-height: 8.4vh; text-align: center;
+    background: var(--card); border-bottom: .8vh solid var(--fc, #444); color: var(--ink); }
+  .k.off { opacity: .3; }
+  .k.wide { width: 11vw; font-size: 2.6vh; }
+  .k.space { width: 34vw; }
+  .k.next { background: var(--fc, var(--sel)); color: #141a33; transform: scale(1.15); box-shadow: 0 0 3vh var(--fc, var(--sel)); }
+  .k.wrong { background: var(--bad); }
+  .f0 { --fc:#ff7eb6; } .f1 { --fc:#ffa94d; } .f2 { --fc:#ffe066; } .f3 { --fc:#69db7c; }
+  .f4 { --fc:#4dd4e6; } .f5 { --fc:#74a9ff; } .f6 { --fc:#b197fc; } .f7 { --fc:#f783ac; }
+  .th { --fc:#e9ecef; }
+  .page { width: 100%; height: 33vh; margin: 2vh 0; padding: 1.5vh 2vw; border-radius: 2vh; background: rgba(255,255,255,.07);
+    font-size: 5.5vh; line-height: 1.5; overflow: hidden; white-space: pre-wrap; word-break: break-word; }
+  .doc { position: relative; }
+  .caret { position: absolute; width: .3vw; margin-left: -.15vw; background: var(--sel); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .stars { font-size: 16vh; color: var(--sel); }
+  .no { color: #3a4470; }
+  .nums { font-size: 4.5vh; margin: 2vh 0 5vh; }
+  .btn { padding: 2.5vh 3vw; font-size: 4vh; }
+  /* children */
+  .kids .big { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .kids.many { flex-wrap: wrap; row-gap: 2vh; max-height: 68vh; overflow-y: auto; padding: 1.5vh 1vw; }
+  .kids.many .big { padding: 2vh 1vw; font-size: 4vh; } .kids.many .em { font-size: 10vh; }
+  .kids::-webkit-scrollbar { display: none; }
+  .by { position: absolute; bottom: 2vh; opacity: .6; }
+  .pics { gap: .6vw; } .pics .it { font-size: 5.5vh; padding: .4vh .5vw; }
+  .page.name { width: 46vw; height: auto; text-align: center; margin: 2vh 0 1vh; }
+  /* dictation */
+  .grid.g4 { grid-template-columns: repeat(4, 1fr); }
+  .g4 .tile { height: 18.5vh; }
+  .n { font-size: 2.4vh; color: var(--dim); }
+  .srow { display: flex; justify-content: space-between; align-items: center; width: 74vw; padding: 1.4vh 2vw; font-size: 3.6vh; margin-bottom: 1.6vh; }
+  .srow b { font-weight: normal; color: var(--dim); padding: .5vh 1.2vw; border-radius: 1.2vh; margin: 0 .3vw; }
+  .srow b.on { background: var(--sel); color: #141a33; }
+  .dots i { display: inline-block; width: 1.6vh; height: 1.6vh; margin: 0 .3vw; border-radius: 50%; background: #3a4470; }
+  .dots i.done { background: var(--ok); } .dots i.cur { background: var(--sel); transform: scale(1.4); }
+  .spk { opacity: .2; } .talk .spk { opacity: 1; }
+  .page.fix { height: auto; max-height: 40vh; overflow-y: auto; line-height: 1.9; text-align: center; }
+  .ok { color: var(--ok); } .fixd { color: var(--sel); } s { color: var(--bad); }
+  .miss { color: var(--bad); border-bottom: .5vh dashed var(--bad); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="data.js"></script>
+<script src="dictation.js"></script>
+<script src="kids.js"></script>
+<script>
+var app = document.getElementById('app');
+var TX = {
+  ar: { who: 'من سيكتب؟', addKid: 'إضافة طفل', editKid: 'تعديل الاسم والصورة', hero: 'بطل',
+        whoHint: 'الأسهم للاختيار · Enter للدخول · F2 لتعديل الاسم أو الحذف', kidHint: 'اكتب الاسم · ← → الصورة · Tab للإنجليزية · Enter حفظ',
+        rmHint: 'Delete حذف', rmAsk: 'سيُحذف الاسم وكل النجوم والكتابات. اضغط Delete مرة ثانية للحذف',
+        lessons: 'اختر الدرس', words: 'كلمات', sentence: 'جملة', acc: 'الدقة', speed: 'السرعة', wpm: 'كلمة بالدقيقة',
+        train: '🏁 تحدي', goal: 'الهدف', needAcc: 'يجب أن تكون الدقة 90% على الأقل', needSpeed: 'تحتاج إلى سرعة أكبر، الهدف',
+        next: 'الدرس التالي', again: 'مرة ثانية', list: 'كل الدروس', press: 'اضغط', shift: 'مع Shift', space: 'مسافة',
+        fingers: ['الخنصر الأيسر', 'البنصر الأيسر', 'الوسطى اليسرى', 'السبابة اليسرى', 'السبابة اليمنى', 'الوسطى اليمنى', 'البنصر الأيمن', 'الخنصر الأيمن'],
+        modeLessons: 'الدروس والتحديات', write: 'أكتب من كتابي', wordsCount: 'كلمة',
+        writeHint: 'الأسهم لتحريك المؤشر · Shift للأحرف الثانية · F2 صفحة جديدة', clearAsk: 'اضغط F2 مرة ثانية لمسح الصفحة',
+        thumb: 'الإبهام', tryAgain: 'حاول مرة ثانية، ركّز على الدقة', great: 'ممتاز!' },
+  en: { who: 'Who is typing?', addKid: 'Add a child', editKid: 'Edit name and picture', hero: 'Hero',
+        whoHint: 'Arrows to choose · Enter to start · F2 to rename or remove', kidHint: 'Type the name · ← → picture · Tab for Arabic · Enter to save',
+        rmHint: 'Delete to remove', rmAsk: 'The name, stars and writing will be erased. Press Delete again to remove',
+        lessons: 'Pick a lesson', words: 'words', sentence: 'sentence', acc: 'Accuracy', speed: 'Speed', wpm: 'words per minute',
+        train: '🏁 level', goal: 'Goal', needAcc: 'You need at least 90% accuracy', needSpeed: 'You need to be faster, the goal is',
+        next: 'Next lesson', again: 'Try again', list: 'All lessons', press: 'Press', shift: 'with Shift', space: 'space',
+        fingers: ['left pinky', 'left ring finger', 'left middle finger', 'left index finger', 'right index finger', 'right middle finger', 'right ring finger', 'right pinky'],
+        modeLessons: 'Lessons and levels', write: 'Write from my book', wordsCount: 'words',
+        writeHint: 'Arrows move the cursor · F2 new page', clearAsk: 'Press F2 again to clear the page',
+        thumb: 'thumb', tryAgain: 'Try again and go slowly', great: 'Great job!' }
+};
+var S = { screen: 'who', profile: 0, lang: 'ar', sel: 0, lessons: [], li: 0, text: [], pos: 0, errs: 0, t0: 0, wrong: null, res: null };
+
+function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function store() { return 'kt:' + S.profile + ':' + S.lang; }
+function progress() { try { return JSON.parse(localStorage.getItem(store())) || []; } catch (e) { return []; } }
+function saveStars(i, n) {
+  var p = progress(); if ((p[i] || 0) >= n) return;
+  p[i] = n; try { localStorage.setItem(store(), JSON.stringify(p)); } catch (e) {}
+}
+function unlocked(i, p) { return i === 0 || (p[i - 1] || 0) >= 1; }
+function lessonTitle(l) {
+  var t = TX[S.lang];
+  if (l.kind === 'train') return t.train + ' ' + l.n;
+  return l.kind === 'keys' ? Array.from(l.keys).join(' ') : l.kind === 'words' ? t.words : t.sentence;
+}
+function starStr(n) { return '★★★'.slice(0, n) + '<span class="no">' + '★★★'.slice(n) + '</span>'; }
+
+function go(screen, sel) { S.screen = screen; S.sel = sel || 0; render(); }
+
+function render() {
+  var t = TX[S.lang], h = '', dir = S.lang === 'ar' ? 'rtl' : 'ltr';
+  if (S.screen === 'who') {
+    h = whoHtml(t);
+  } else if (S.screen === 'kid') {
+    h = kidHtml(t);
+  } else if (S.screen === 'lang') {
+    h = '<h1>' + who() + '</h1><div class="row">' +
+      ['العربية', 'English'].map(function (n, i) { return '<div class="it big' + (i === S.sel ? ' sel' : '') + '">' + n + '</div>'; }).join('') + '</div>';
+    dir = 'ltr';
+  } else if (S.screen === 'mode') {
+    h = '<h1>' + who() + '</h1><div class="row">' +
+      modes(t).map(function (m, i) {
+        return '<div class="it big' + (i === S.sel ? ' sel' : '') + '" style="width:27vw;font-size:4.6vh"><span class="em">' + m[0] + '</span>' + m[1] + '</div>';
+      }).join('') + '</div>';
+  } else if (S.screen === 'write') {
+    h = writeHtml(t);
+  } else if (DS[S.screen]) {
+    h = dictHtml();
+  } else if (S.screen === 'lessons') {
+    var p = progress();
+    h = '<h1 style="margin-bottom:3vh;font-size:5vh">' + who() + ' · ' + t.lessons + '</h1><div class="grid">' +
+      S.lessons.map(function (l, i) {
+        return '<div class="it tile' + (i === S.sel ? ' sel' : '') + (unlocked(i, p) ? '' : ' locked') + '"><div class="n">' + (i + 1) +
+          '</div><div>' + esc(lessonTitle(l)) + '</div><div class="st">' + starStr(p[i] || 0) + '</div></div>';
+      }).join('') + '</div>';
+  } else if (S.screen === 'play') {
+    h = playHtml(t);
+  } else if (S.screen === 'result') {
+    var r = S.res, btns = [];
+    if (r.stars >= 1 && S.li < S.lessons.length - 1) btns.push(t.next);
+    btns.push(t.again, t.list);
+    var why = r.stars ? t.great : !r.goal ? t.tryAgain : r.acc < D.TRAIN_MIN_ACC ? t.needAcc : t.needSpeed + ' ' + r.goal + ' ' + t.wpm;
+    h = '<div class="stars">' + starStr(r.stars) + '</div><h1 style="margin:1vh 0">' + why + '</h1>' +
+      '<div class="nums">' + t.acc + ': ' + Math.round(r.acc * 100) + '% &nbsp;•&nbsp; ' + t.speed + ': ' + r.wpm + ' ' + t.wpm + '</div><div class="row">' +
+      btns.map(function (b, i) { return '<div class="it btn' + (i === S.sel ? ' sel' : '') + '">' + b + '</div>'; }).join('') + '</div>';
+    S.btns = btns;
+  }
+  app.dir = dir;
+  app.innerHTML = h;
+  var sel = app.querySelector('.sel');
+  if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest' });
+  if (typing()) placeCaret();
+}
+// dictation is Arabic only
+function modes(t) { return [['📚', t.modeLessons], ['✍️', t.write]].concat(S.lang === 'ar' ? [['🎧', 'الإملاء']] : []); }
+// screens where text is written: free writing, dictation and a child's name
+function typing() { return S.screen === 'write' || S.screen === 'dict' || S.screen === 'kid'; }
+
+function playHtml(t) {
+  var target = S.text[S.pos], key = D.keyFor(S.lang, target), i, out = '';
+  for (i = 0; i < S.text.length; i++)
+    out += '<span class="' + (i < S.pos ? 'done' : i === S.pos ? 'cur' : 'todo') + '">' + esc(S.text[i]) + '</span>';
+  var total = S.pos + S.errs, acc = total ? Math.round(S.pos / total * 100) : 100;
+  var finger = key.k === ' ' ? t.thumb : t.fingers[D.FINGER[key.k]];
+  var name = key.k === ' ' ? t.space : esc(D.label(S.lang, key.k));
+  var goal = S.lessons[S.li].goal, mins = S.t0 ? Math.max((Date.now() - S.t0) / 60000, 1 / 600) : 0;
+  var speed = goal ? t.goal + ' ' + goal + ' · ' + t.speed + ' ' + (mins ? Math.round(S.pos / 5 / mins) : 0) + ' · ' : '';
+  var h = '<div class="top"><span>' + (S.li + 1) + ' · ' + esc(lessonTitle(S.lessons[S.li])) + '</span><span>' + speed + t.acc + ' ' + acc + '%</span></div>' +
+    '<div class="text' + (S.text.length > 60 ? ' long' : '') + '">' + out + '</div>' +
+    '<div class="hint">' + t.press + ' <b>' + (key.k === ' ' ? name : '<bdi>' + esc(target) + '</bdi>') + '</b>' + (key.shift ? ' ' + t.shift : '') + ' — ' + finger + '</div>';
+  return h + kbHtml(key, S.wrong, false);
+}
+
+// The on-screen keyboard. key = the key to light up (or null), shiftOn = show the Shift letters.
+function kbHtml(key, wrong, shiftOn) {
+  var h = '<div class="kb">';
+  key = key || { k: null, shift: shiftOn };
+  D.ROWS.forEach(function (row, r) {
+    h += '<div class="kr">';
+    if (r === 3) h += '<div class="k wide' + (key.shift ? ' next' : '') + '">Shift</div>';
+    row.split('').forEach(function (k) {
+      var lab = D.label(S.lang, k, shiftOn), off = !lab || (r === 0 && lab.toLowerCase() === k);
+      h += '<div class="k f' + D.FINGER[k] + (off ? ' off' : '') + (k === key.k ? ' next' : '') + (k === wrong ? ' wrong' : '') + '">' + esc(lab || k) + '</div>';
+    });
+    if (r === 3) h += '<div class="k wide' + (key.shift ? ' next' : '') + '">Shift</div>';
+    h += '</div>';
+  });
+  return h + '<div class="kr"><div class="k th space' + (key.k === ' ' ? ' next' : '') + (wrong === ' ' ? ' wrong' : '') + '"></div></div></div>';
+}
+
+// Free writing: the child copies a text from a book. Saved per child and language.
+function docKey() { return 'kt:doc:' + S.profile + ':' + S.lang; }
+function openWrite() {
+  try { S.doc = localStorage.getItem(docKey()) || ''; } catch (e) { S.doc = ''; }
+  S.cur = S.doc.length; S.shift = false; S.clearAsk = false; go('write');
+}
+function writeHtml(t) {
+  var words = S.doc.trim() ? S.doc.trim().split(/\s+/).length : 0;
+  return '<div class="top"><span>' + who() + ' · ' + t.write + '</span><span>' +
+    (S.clearAsk ? '<b style="color:var(--bad)">' + t.clearAsk + '</b>' : words + ' ' + t.wordsCount + ' · ' + t.writeHint) + '</span></div>' +
+    '<div class="page"><div class="doc">' + esc(S.doc) + '\u200b<span class="caret"></span></div></div>' + kbHtml(null, null, S.shift);
+}
+// The cursor is drawn over the text at a measured spot, not inserted into it:
+// an element between two Arabic letters would break their joining.
+function caretRect() {
+  var node = app.querySelector('.doc').firstChild, r = document.createRange();
+  r.setStart(node, S.cur); r.setEnd(node, S.cur + 1); // the text always ends with a zero-width space, so S.cur + 1 exists
+  var c = r.getClientRects()[0] || r.getBoundingClientRect();
+  return { x: getComputedStyle(node.parentNode).direction === 'rtl' ? c.right : c.left, top: c.top, height: c.height };
+}
+function placeCaret() {
+  var doc = app.querySelector('.doc'), caret = doc.querySelector('.caret'), c = caretRect(), d = doc.getBoundingClientRect();
+  caret.style.left = (c.x - d.left) + 'px'; caret.style.top = (c.top - d.top) + 'px'; caret.style.height = c.height + 'px';
+  caret.scrollIntoView({ block: 'nearest' });
+}
+// Up/Down: the letter at the same spot one line above or below.
+function lineMove(dir) {
+  // scroll the target line into view first: text hidden above or below the page cannot be hit
+  app.querySelector('.page').scrollTop += dir * caretRect().height;
+  var c = caretRect(), r = document.caretRangeFromPoint(c.x, c.top + c.height * (0.5 + dir));
+  if (r && r.startContainer === app.querySelector('.doc').firstChild) S.cur = Math.min(r.startOffset, S.doc.length);
+}
+// The character a key press writes, or null.
+function charOf(e) {
+  var k = e.key === 'Enter' ? '\n' : e.key, p = physKey(e), c = S.lang === 'ar' && p !== null ? D.freeChar(p, e.shiftKey) : null;
+  // digits and signs come straight from the keyboard; in Arabic a Latin letter never does
+  return c === null && k && k.length === 1 && (S.lang === 'en' || !/[a-z]/i.test(k)) ? k : c;
+}
+function writeKey(e) {
+  var k = e.key, c, clear = k === 'F2' && S.clearAsk;
+  S.clearAsk = k === 'F2' && !clear; // clearing needs F2 twice in a row, so one slip cannot erase a page
+  if (k === 'F2') { if (clear) { S.doc = ''; S.cur = 0; } }
+  else if (k === 'ArrowLeft' || k === 'ArrowRight') {
+    // Arabic runs right to left, so the left arrow moves forward in the text
+    var step = (k === 'ArrowLeft') === (S.lang === 'ar') ? 1 : -1;
+    S.cur = Math.max(0, Math.min(S.doc.length, S.cur + step));
+  }
+  else if (k === 'ArrowUp' || k === 'ArrowDown') lineMove(k === 'ArrowUp' ? -1 : 1);
+  else if (k === 'Backspace') { if (S.cur > 0) { S.doc = S.doc.slice(0, S.cur - 1) + S.doc.slice(S.cur); S.cur--; } }
+  else if (k === 'Delete') S.doc = S.doc.slice(0, S.cur) + S.doc.slice(S.cur + 1);
+  else {
+    if ((c = charOf(e)) === null) return false;
+    S.doc = S.doc.slice(0, S.cur) + c + S.doc.slice(S.cur); S.cur += c.length;
+    if (c !== '\n') keySound(physKey(e) || ' ');
+  }
+  if (S.screen === 'write') try { localStorage.setItem(docKey(), S.doc); } catch (err) {} // a dictation is not kept
+  return true;
+}
+
+function startLesson(i) {
+  S.li = i; S.text = Array.from(D.makeText(S.lessons[i])); S.pos = 0; S.errs = 0; S.t0 = 0; S.wrong = null;
+  go('play');
+}
+
+// Sounds are generated on the fly (no audio files): each key has its own note.
+// Note = the key's column, timbre = its row, so every key sounds different and none is shrill.
+var AC = null, PENTA = [0, 2, 4, 7, 9], TIMBRE = ['sine', 'sine', 'triangle', 'square'];
+function tone(freq, dur, type, vol, delay) {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + (delay || 0);
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur);
+  } catch (e) {}
+}
+function note(n) { return 196 * Math.pow(2, (Math.floor(n / 5) * 12 + PENTA[n % 5]) / 12); }
+function keySound(k) {
+  if (k === ' ') return tone(98, 0.12, 'sine', 0.35);
+  for (var r = 0; r < D.ROWS.length; r++) {
+    var c = D.ROWS[r].indexOf(k);
+    if (c >= 0) return tone(note(c), 0.22, TIMBRE[r], r === 3 ? 0.12 : 0.3); // square is loud, keep it soft
+  }
+}
+function wrongSound() { tone(110, 0.3, 'sawtooth', 0.22); tone(104, 0.3, 'sawtooth', 0.22); }
+function endSound(stars) {
+  var up = [0, 2, 4, 7, 10].slice(0, stars + 2), down = [4, 1];
+  (stars ? up : down).forEach(function (n, i) { tone(note(n + 5), 0.35, 'triangle', 0.3, i * 0.14); });
+}
+
+function press(k, shift) {
+  if (!S.t0) S.t0 = Date.now();
+  if (D.typed(S.lang, k, shift) === S.text[S.pos]) {
+    keySound(k);
+    S.pos++; S.wrong = null;
+    if (S.pos >= S.text.length) return finish();
+  } else {
+    wrongSound();
+    S.errs++; S.wrong = k;
+    setTimeout(function () { if (S.screen === 'play' && S.wrong === k) { S.wrong = null; render(); } }, 250);
+  }
+  render();
+}
+
+function finish() {
+  var n = S.text.length, acc = n / (n + S.errs), mins = Math.max((Date.now() - S.t0) / 60000, 1 / 600);
+  var wpm = Math.round(n / 5 / mins), goal = S.lessons[S.li].goal;
+  S.res = { acc: acc, wpm: wpm, goal: goal, stars: goal ? D.trainStars(acc, wpm, goal) : D.stars(acc) };
+  saveStars(S.li, S.res.stars);
+  endSound(S.res.stars);
+  go('result');
+}
+
+var CODES = { Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', BracketLeft: '[', BracketRight: ']', Backquote: '`', Space: ' ' };
+// Which physical key was pressed. Prefers the key position (works whatever the system layout is),
+// falls back to the produced character when the device does not report a position.
+function physKey(e) {
+  var c = e.code || '';
+  if (/^Key[A-Z]$/.test(c)) return c.charAt(3).toLowerCase();
+  if (CODES[c]) return CODES[c];
+  var k = e.key;
+  if (!k || k.length !== 1) return null;
+  var l = k.toLowerCase();
+  if (/^[a-z;',.\/\[\]` ]$/.test(l)) return l;
+  var ar = D.keyFor('ar', k);
+  return ar ? ar.k : null;
+}
+
+function activate() {
+  if (S.screen === 'who') { var k = kids()[S.sel]; if (k) { S.profile = k.id; go('lang', S.lang === 'ar' ? 0 : 1); } else openKid(); }
+  else if (S.screen === 'lang') { S.lang = S.sel === 0 ? 'ar' : 'en'; try { localStorage.setItem('kt:lang', S.lang); } catch (e) {} S.lessons = D.buildLessons(S.lang); go('mode'); }
+  else if (S.screen === 'mode') { if (S.sel === 0) openLessons(); else if (S.sel === 1) openWrite(); else go('dlist'); }
+  else if (DS[S.screen]) dictActivate();
+  else if (S.screen === 'lessons') { if (unlocked(S.sel, progress())) startLesson(S.sel); }
+  else if (S.screen === 'result') {
+    var b = S.btns[S.sel], t = TX[S.lang];
+    if (b === t.next) startLesson(S.li + 1); else if (b === t.again) startLesson(S.li); else go('lessons', S.li);
+  }
+}
+// open the lesson list on the first lesson not finished yet
+function openLessons() {
+  var p = progress(), i = 0;
+  while (i < S.lessons.length - 1 && (p[i] || 0) >= 1) i++;
+  go('lessons', i);
+}
+
+function move(dx, dy) {
+  if (app.dir === 'rtl') dx = -dx;
+  if (S.screen === 'dset') return dsetMove(dx, dy);
+  var n = S.screen === 'who' ? kids().length + 1 : S.screen === 'lang' ? 2 : S.screen === 'mode' ? modes(TX[S.lang]).length :
+    S.screen === 'lessons' ? S.lessons.length : S.screen === 'dlist' ? D.DICT.length + 1 : S.btns.length;
+  var cols = S.screen === 'lessons' ? 6 : S.screen === 'dlist' || S.screen === 'who' ? 4 : n;
+  var next = S.sel + dx + dy * cols;
+  if (next < 0 || next >= n) return;
+  S.sel = next; render();
+}
+
+document.addEventListener('keyup', function (e) {
+  if (typing() && e.key === 'Shift') { S.shift = false; render(); }
+});
+document.addEventListener('keydown', function (e) {
+  if (typing()) {
+    if (e.key === 'Shift') { if (!S.shift) { S.shift = true; render(); } return; }
+    if (S.screen === 'dict' ? dictKey(e) : S.screen === 'kid' ? kidKey(e) : writeKey(e)) { e.preventDefault(); render(); }
+    return;
+  }
+  if (S.screen === 'play') {
+    var k = physKey(e);
+    if (k === null) return;
+    e.preventDefault();
+    if (!e.repeat) press(k, e.shiftKey);
+    return;
+  }
+  var key = e.key;
+  if (key === 'F2' && S.screen === 'who' && kids()[S.sel]) openKid(kids()[S.sel]);
+  else if (key === 'Enter' || key === ' ') activate();
+  else if (key === 'ArrowLeft') move(-1, 0);
+  else if (key === 'ArrowRight') move(1, 0);
+  else if (key === 'ArrowUp') move(0, -1);
+  else if (key === 'ArrowDown') move(0, 1);
+  else return;
+  e.preventDefault();
+});
+
+// Called by the Android Back button. Returns false when the app should close.
+function goBack() {
+  if (S.screen === 'who') return false;
+  if (S.screen === 'lang') go('who', kidIndex(S.profile));
+  else if (S.screen === 'kid') go('who', S.kid.id === null ? kids().length : kidIndex(S.kid.id));
+  else if (S.screen === 'mode') go('lang', S.lang === 'ar' ? 0 : 1);
+  else if (S.screen === 'lessons') go('mode', 0);
+  else if (S.screen === 'write') go('mode', 1);
+  else if (DS[S.screen]) dictBack();
+  else go('lessons', S.li);
+  return true;
+}
+
+// start in the language used last, or in the TV's own
+S.lang = localStorage.getItem('kt:lang') || (/^ar/.test(navigator.language) ? 'ar' : 'en');
+render();
+</script>
+</body>
+</html>
